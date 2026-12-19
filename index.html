@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DreamTamer · From Lucky Samples to Reliable Futures</title>
+  <meta name="description" content="DreamTamer uses reinforcement learning to make action-conditioned robot video predictions more consistent across random seeds. Explore nine video comparisons across three world models.">
+  <link rel="stylesheet" href="project.css">
+  <script src="project.js?v=15" defer></script>
+</head>
+<body>
+  <header>
+    <h1>DreamTamer</h1>
+    <p class="title">From Lucky Samples to Reliable Futures in Action Conditioned World Models</p>
+    <div class="authors">
+      <span><a href="https://github.com/HaobroLi" target="_blank" rel="noopener noreferrer">Haobo Li</a><sup>1,2</sup></span>
+      <span><a href="https://zengyh1900.github.io/" target="_blank" rel="noopener noreferrer">Yanhong Zeng</a><sup>2,*</sup></span>
+      <span><a href="https://github.com/Loule0-0" target="_blank" rel="noopener noreferrer">Zeyu Lou</a><sup>3</sup></span>
+      <span><a href="https://oplisty.github.io/" target="_blank" rel="noopener noreferrer">ZePeng Lin</a><sup>4</sup></span>
+      <span><a href="./index.html" target="_blank" rel="noopener noreferrer">Haoran Qian</a><sup>5</sup></span>
+      <span><a href="https://gorgeous2002.github.io/" target="_blank" rel="noopener noreferrer">Qin Zhao</a><sup>6</sup></span>
+      <span><a href="https://shenyujun.github.io/" target="_blank" rel="noopener noreferrer">Yujun Shen</a><sup>2</sup></span>
+      <span><a href="https://zhipengzhang.cn/" target="_blank" rel="noopener noreferrer">Zhipeng Zhang</a><sup>1,*</sup></span>
+    </div>
+    <div class="affiliations">
+      <span><sup>1</sup>Shanghai Jiao Tong University</span>
+      <span><sup>2</sup>Ant Group</span>
+      <span><sup>3</sup>NJU</span>
+      <span><sup>4</sup>SCUT</span>
+      <span><sup>5</sup>HUST</span>
+      <span><sup>6</sup>ZJU</span>
+    </div>
+    <p class="note"><sup>*</sup>Corresponding authors</p>
+    <nav aria-label="Project">
+      <a href="#teaser">Teaser</a>
+      <a href="#method">Method</a>
+      <a href="#comparisons">Videos</a>
+      <a href="#citation">BibTeX</a>
+    </nav>
+  </header>
+  <main>
+    <figure id="teaser">
+      <video controls muted playsinline preload="metadata" width="1920" height="1080"
+             poster="assets/dreamtamer-teaser.jpg" src="assets/dreamtamer-teaser.mp4"
+             aria-label="DreamTamer teaser. Predicting the wrist-camera view from robot actions, a three-seed replay, and six comparisons of DreamTamer with Genie Envisioner, DreamDojo and Ctrl-World."></video>
+      <figcaption>
+        <details>
+          <summary>Chapters · 2 min 08 s</summary>
+          <div class="chapters" role="group" aria-label="Jump to a teaser chapter">
+            <button data-start="0" aria-current="true"><time>0:00</time> Task</button>
+            <button data-start="8"><time>0:08</time> Seeds</button>
+            <button data-start="20"><time>0:20</time> Replay</button>
+            <button data-start="32"><time>0:32</time> Motion</button>
+            <button data-start="40"><time>0:40</time> Method</button>
+            <button data-start="55"><time>0:55</time> Genie</button>
+            <button data-start="73"><time>1:13</time> DreamDojo</button>
+            <button data-start="91"><time>1:31</time> Ctrl-World</button>
+            <button data-start="116"><time>1:56</time> All three</button>
+          </div>
+        </details>
+        <a href="assets/dreamtamer-teaser.mp4" download="DreamTamer-teaser.mp4">Download MP4 <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+      </figcaption>
+    </figure>
+
+    <section id="highlights">
+      <h2>Highlights</h2>
+      <ol>
+        <li><strong>Same actions, different outcomes.</strong> With the same observations and robot actions, Genie Envisioner predicts three different positions for a lifted bowl across three random seeds. At planning time, there is no ground truth to tell which prediction to trust.</li>
+        <li><strong>Early denoising steps shape the interaction.</strong> These steps account for most of the variation across seeds but receive the smallest gradients under Flow-GRPO. DreamTamer rescales gradients at each step and focuses reinforcement learning on steps where alternative predictions differ most in reward.</li>
+        <li><strong>A disappearing arm can earn a higher reward.</strong> Optimizing image similarity alone can teach DreamDojo to hide a fast-moving arm. On AgiBot, DreamTamer also rewards accurate foreground motion and penalizes predictions that fall below the group average.</li>
+        <li><strong>More reliable predictions across seeds.</strong> On Genie Envisioner, DreamDojo and Ctrl-World, DreamTamer improves both average and worst-of-four prediction quality while reducing variance across seeds. On 128 real-robot trajectories from RoboArena, success recall reaches <strong>90.6%</strong>, up from 72.7% for Ctrl-World and 81.3% for PersistWorld.</li>
+      </ol>
+    </section>
+
+    <section id="method">
+      <h2>Method</h2>
+      <figure>
+        <img loading="lazy" src="assets/teaser.png" width="2400" height="1411" alt="Right-wrist views from three seeds show the bowl in more consistent positions with DreamTamer than with Genie Envisioner.">
+        <figcaption><strong>Same actions, different seeds.</strong> The red boxes mark the bowl in the wrist camera. In the third sample, Genie Envisioner places the bowl to the left of the gripper. DreamTamer keeps it closer to the recorded position across all three samples.</figcaption>
+      </figure>
+    </section>
+
+    <section id="comparisons">
+      <h2>Video Comparisons</h2>
+      <p>Each column shows ground truth, the named model’s prediction and ours, from top to bottom. Select a video to enlarge it.</p>
+      <div class="jump">
+        <a href="#genie">Genie Envisioner</a>
+        <a href="#dreamdojo">DreamDojo</a>
+        <a href="#ctrlworld">Ctrl-World</a>
+      </div>
+
+      <section id="genie" class="collection" aria-labelledby="genie-title">
+        <h3 id="genie-title">Genie Envisioner</h3>
+        <p>Watch the bottle between the fingers, the edge of the tabletop and the arm pulling back from the fabric.</p>
+      </section>
+      <section id="dreamdojo" class="collection" aria-labelledby="dreamdojo-title">
+        <h3 id="dreamdojo-title">DreamDojo</h3>
+        <p>Follow the gripper as it lowers a cup, lifts a tea bag and reaches into a shopping cart.</p>
+      </section>
+      <section id="ctrlworld" class="collection" aria-labelledby="ctrlworld-title">
+        <h3 id="ctrlworld-title">Ctrl-World</h3>
+        <p>Follow the marker, the plate and the pale green cup in the wrist view. Open a video to see both external views.</p>
+      </section>
+      <noscript>Enable JavaScript for the gallery or open the video files in assets/supplementary.</noscript>
+    </section>
+    <dialog id="detail" aria-labelledby="clip-title">
+      <div class="dialog-bar">
+        <h3 id="clip-title"></h3>
+        <button type="button" class="toggle">Play</button>
+        <button type="button" class="reset">Reset</button>
+        <button type="button" class="close" aria-label="Close comparison">×</button>
+      </div>
+      <video controls playsinline muted loop aria-describedby="clip-caption"></video>
+      <p id="clip-caption"></p>
+    </dialog>
+    <section id="citation">
+      <h2>BibTeX</h2>
+      <pre><code>@misc{li2026dreamtamer,
+  title  = {DreamTamer: From Lucky Samples to Reliable Futures in Action Conditioned World Models},
+  author = {Li, Haobo and Zeng, Yanhong and Lou, Zeyu and Lin, ZePeng and Qian, Haoran and Zhao, Qin and Shen, Yujun and Zhang, Zhipeng},
+  year   = {2026}
+}</code></pre>
+      <button id="copy" aria-live="polite">Copy BibTeX</button>
+    </section>
+  </main>
+  <footer>DreamTamer · <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/">Built on NVIDIA Cosmos</a></footer>
+</body>
+</html>
