@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DreamTamer · From Lucky Samples to Reliable Futures</title>
   <meta name="description" content="DreamTamer uses reinforcement learning to make action-conditioned robot video predictions more consistent across random seeds. Explore nine video comparisons across three world models.">
-  <link rel="stylesheet" href="project.css?v=16">
-  <script src="project.js?v=15" defer></script>
+  <link rel="stylesheet" href="project.css?v=19">
+  <script src="project.js?v=18" defer></script>
 </head>
 <body>
   <header>
@@ -31,35 +31,32 @@
       <span><sup>6</sup>ZJU</span>
     </div>
     <p class="note"><sup>*</sup>Corresponding authors</p>
-    <nav aria-label="Project">
-      <a href="#teaser">Teaser</a>
-      <a href="#method">Method</a>
-      <a href="#comparisons">Videos</a>
-      <a href="#citation">BibTeX</a>
-    </nav>
   </header>
+  <nav aria-label="Contents">
+    <button class="contents-toggle" aria-controls="sections" aria-expanded="false">
+      Contents <span></span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="sections">
+      <strong>Contents</strong>
+      <a href="#teaser">Teaser</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#method">Method</a>
+      <a href="#comparisons">Video Comparisons</a>
+      <div class="models">
+        <a href="#genie">Genie Envisioner</a>
+        <a href="#dreamdojo">DreamDojo</a>
+        <a href="#ctrlworld">Ctrl-World</a>
+      </div>
+      <a href="#ablation">Ablation</a>
+      <a href="#citation">BibTeX</a>
+    </div>
+  </nav>
   <main>
     <figure id="teaser">
-      <video controls muted playsinline preload="metadata" width="1920" height="1080"
+      <video controls controlslist="nodownload" muted playsinline preload="metadata" width="1920" height="1080"
              poster="assets/dreamtamer-teaser.jpg?v=16" src="assets/dreamtamer-teaser.mp4?v=16"
              aria-label="DreamTamer teaser. Predicting the wrist-camera view from robot actions, a three-seed replay, and six comparisons of DreamTamer with Genie Envisioner, DreamDojo and Ctrl-World."></video>
-      <figcaption>
-        <details>
-          <summary>Chapters · 2 min 08 s</summary>
-          <div class="chapters" role="group" aria-label="Jump to a teaser chapter">
-            <button data-start="0" aria-current="true"><time>0:00</time> Task</button>
-            <button data-start="8"><time>0:08</time> Seeds</button>
-            <button data-start="20"><time>0:20</time> Replay</button>
-            <button data-start="32"><time>0:32</time> Motion</button>
-            <button data-start="40"><time>0:40</time> Method</button>
-            <button data-start="55"><time>0:55</time> Genie</button>
-            <button data-start="73"><time>1:13</time> DreamDojo</button>
-            <button data-start="91"><time>1:31</time> Ctrl-World</button>
-            <button data-start="116"><time>1:56</time> All three</button>
-          </div>
-        </details>
-        <a href="assets/dreamtamer-teaser.mp4?v=16" download="DreamTamer-teaser.mp4">Download MP4 <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
-      </figcaption>
     </figure>
 
     <section id="highlights">
@@ -70,24 +67,33 @@
         <li><strong>A disappearing arm can earn a higher reward.</strong> Optimizing image similarity alone can teach DreamDojo to hide a fast-moving arm. On AgiBot, DreamTamer also rewards accurate foreground motion and penalizes predictions that fall below the group average.</li>
         <li><strong>More reliable predictions across seeds.</strong> On Genie Envisioner, DreamDojo and Ctrl-World, DreamTamer improves both average and worst-of-four prediction quality while reducing variance across seeds. On 128 real-robot trajectories from RoboArena, success recall reaches <strong>90.6%</strong>, up from 72.7% for Ctrl-World and 81.3% for PersistWorld.</li>
       </ol>
-    </section>
-
-    <section id="method">
-      <h2>Method</h2>
       <figure>
         <img loading="lazy" src="assets/teaser.png" width="2400" height="1411" alt="Right-wrist views from three seeds show the bowl in more consistent positions with DreamTamer than with Genie Envisioner.">
         <figcaption><strong>Same actions, different seeds.</strong> The red boxes mark the bowl in the wrist camera. In the third sample, Genie Envisioner places the bowl to the left of the gripper. DreamTamer keeps it closer to the recorded position across all three samples.</figcaption>
       </figure>
     </section>
 
+    <section id="method">
+      <h2>Method</h2>
+      <p>Which denoising steps change where the model places the bowl? Given the same camera input and robot actions, we branch a prediction by varying the noise at just one step. We finish each branch deterministically, score it against the recorded video and use the reward differences to train the model at that step.</p>
+      <a class="diagram" href="assets/method.png" target="_blank" rel="noopener" aria-label="Open the DreamTamer training diagram at full resolution">
+        <img loading="lazy" src="assets/method.png" width="2400" height="900" alt="One denoising trajectory splits into several predictions. Each is scored against the recorded video, and the reward differences guide the update at the branching step.">
+      </a>
+      <div class="method-details">
+        <div>
+          <h3>Where to learn</h3>
+          <p>We measure the standard deviation of branch rewards at each step once on the base model. During training, we sample steps in proportion to that spread. Early steps often change the interaction but receive small gradients under Flow-GRPO. We rescale each update to account for the noise level and step size.</p>
+        </div>
+        <div>
+          <h3>What to reward</h3>
+          <p>A prediction can match the background even if the moving arm disappears. On AgiBot, we combine image similarity with a motion reward that compares foreground point displacements against the recording. Only predictions below the group mean receive an extra penalty, which grows quadratically with the shortfall.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="comparisons">
       <h2>Video Comparisons</h2>
       <p>Each column shows ground truth, the named model’s prediction and ours, from top to bottom. Select a video to enlarge it.</p>
-      <div class="jump">
-        <a href="#genie">Genie Envisioner</a>
-        <a href="#dreamdojo">DreamDojo</a>
-        <a href="#ctrlworld">Ctrl-World</a>
-      </div>
 
       <section id="genie" class="collection" aria-labelledby="genie-title">
         <h3 id="genie-title">Genie Envisioner</h3>
@@ -113,6 +119,27 @@
       <video controls playsinline muted loop aria-describedby="clip-caption"></video>
       <p id="clip-caption"></p>
     </dialog>
+    <section id="ablation">
+      <h2>Ablation</h2>
+      <p>We tested DreamDojo on 1,000 short sequences with four seeds per sequence.</p>
+      <div class="ablation-grid">
+        <figure>
+          <h3>Which training choices matter most?</h3>
+          <a href="assets/ablation-reward.png" target="_blank" rel="noopener" aria-label="Open the reward curves at full resolution">
+            <img loading="lazy" src="assets/ablation-reward.png" width="1920" height="1298" alt="Validation reward versus GPU-hours. DreamTamer rises above GRPO Fast. Removing gradient scaling or sensitivity sampling causes the largest drops among the three ablations.">
+          </a>
+          <figcaption>DreamTamer outperforms GRPO Fast at the same GPU budget. With similarity alone, PSNR reached <strong>23.02 dB</strong> at step 400. It fell by <strong>0.59 dB</strong> without variance-based sampling, <strong>0.50 dB</strong> without gradient scaling and <strong>0.14 dB</strong> without the downside penalty.</figcaption>
+        </figure>
+        <figure>
+          <h3>Does the arm follow the action?</h3>
+          <a href="assets/ablation-motion.jpg" target="_blank" rel="noopener" aria-label="Open the arm motion comparison at full resolution">
+            <img loading="lazy" src="assets/ablation-motion.jpg" width="1600" height="1313" alt="At 6.4 seconds, the right gripper reaches over the tray in the recording and the prediction trained with FDCE. With similarity alone, it stays near the right edge.">
+          </a>
+          <figcaption>With similarity alone, the gripper misses the tray. Adding the motion reward restores the reach. At step 800, mean Foreground Displacement Chamfer Error (FDCE) fell from <strong>9.20 to 8.38 pixels</strong> while LPIPS stayed at 0.100.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="citation">
       <h2>BibTeX</h2>
       <pre><code>@misc{li2026dreamtamer,

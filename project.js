@@ -34,18 +34,41 @@ const galleries = [];
 const paused = new Set();
 let activePreview;
 
-const chapters = [...document.querySelectorAll(".chapters button")];
-for (const button of chapters) {
-  button.onclick = () => {
-    teaser.currentTime = Number(button.dataset.start);
-    teaser.scrollIntoView({ block: "center" });
-    play(teaser);
-  };
+const contents = document.querySelector("nav");
+const menu = contents.querySelector(".contents-toggle");
+const label = menu.querySelector("span");
+const links = [...contents.querySelectorAll("a")];
+const sections = links.map(link => document.querySelector(link.hash));
+let activeLink;
+function highlightSection() {
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  // Near the footer, two anchors can land at the same scroll position.
+  const index = atEnd
+    ? sections.findIndex(section => section.matches(":target") && section.getBoundingClientRect().top >= 0)
+    : sections.findLastIndex(section => section.getBoundingClientRect().top <= Math.min(128, innerHeight / 3));
+  const current = links[index] ?? (atEnd ? links.at(-1) : links[0]);
+  if (current === activeLink) return;
+  activeLink?.removeAttribute("aria-current");
+  current.setAttribute("aria-current", "location");
+  activeLink = current;
+  label.textContent = current.textContent;
 }
-teaser.ontimeupdate = () => {
-  const active = chapters.filter(button => teaser.currentTime >= Number(button.dataset.start)).pop();
-  for (const button of chapters) button.setAttribute("aria-current", String(button === active));
-};
+menu.onclick = () => menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+document.addEventListener("click", event => {
+  if (!menu.contains(event.target) && menu.getAttribute("aria-expanded") === "true") {
+    menu.setAttribute("aria-expanded", "false");
+  }
+});
+contents.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    menu.setAttribute("aria-expanded", "false");
+    menu.focus();
+  }
+});
+window.addEventListener("scroll", highlightSection, { passive: true });
+window.addEventListener("resize", highlightSection);
+window.addEventListener("pageshow", highlightSection);
+window.addEventListener("hashchange", highlightSection);
 
 function updatePlayback() {
   for (const group of galleries) {
@@ -170,3 +193,5 @@ copy.onclick = async () => {
   }
   setTimeout(() => { copy.textContent = "Copy BibTeX"; }, 2200);
 };
+
+highlightSection();
