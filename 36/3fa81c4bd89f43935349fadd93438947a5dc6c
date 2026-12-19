@@ -1,0 +1,23 @@
+index.html
+  s_a7cbe9636adce5::t_37d580db3b745b 8-9,34-41,43,45-50,52-53,56
+project.css
+  s_a7cbe9636adce5::t_a3d764711a6506 9,12-13,20,29-54
+project.js
+  s_a7cbe9636adce5::t_404821a2215494 37-52,54-68,193-194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "363fa81c4bd89f43935349fadd93438947a5dc6c",
+  "prompts": {},
+  "sessions": {
+    "s_a7cbe9636adce5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1feb8-6561-7471-bf23-e384c03e1c12",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "默擎 <lihaobo.lhb@antgroup.com>"
+    }
+  }
+}
